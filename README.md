@@ -1,5 +1,10 @@
 # Failover Budget (Go)
 
+[![Go Version](https://img.shields.io/github/go-mod/go-version/rahmankhanjohn/failover-budget-go)](https://github.com/rahmankhanjohn/failover-budget-go)
+[![License](https://img.shields.io/github/license/rahmankhanjohn/failover-budget-go)](LICENSE)
+[![Release](https://img.shields.io/github/v/release/rahmankhanjohn/failover-budget-go)](https://github.com/rahmankhanjohn/failover-budget-go/releases)
+[![Build](https://img.shields.io/github/actions/workflow/status/rahmankhanjohn/failover-budget-go/ci.yml)](https://github.com/rahmankhanjohn/failover-budget-go/actions)
+
 A Go port of the [failover-budget](https://github.com/rahmankhanjohn/failover-budget) tool — calculates what DNS/GSLB failover recovery actually costs in user-visible seconds.
 
 ## Why this exists
