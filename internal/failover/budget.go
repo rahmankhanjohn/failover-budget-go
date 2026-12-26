@@ -16,31 +16,31 @@ const (
 
 // PlainTerms describes each budget term in plain words.
 var PlainTerms = map[string]string{
-	"probe":   "how long until the load balancer notices",
-	"ttl":     "how long clients keep the old address",
-	"cache":   "the part nobody measures",
+	"probe": "how long until the load balancer notices",
+	"ttl":   "how long clients keep the old address",
+	"cache": "the part nobody measures",
 }
 
 // PublicResolvers are well-known public DNS resolvers used as fallbacks.
 var PublicResolvers = map[string]bool{
-	"8.8.8.8":  true,
-	"8.8.4.4":  true,
-	"1.1.1.1":  true,
-	"1.0.0.1":  true,
-	"9.9.9.9":  true,
+	"8.8.8.8":         true,
+	"8.8.4.4":         true,
+	"1.1.1.1":         true,
+	"1.0.0.1":         true,
+	"9.9.9.9":         true,
 	"149.112.112.112": true,
-	"208.67.222.222": true,
-	"208.67.220.220": true,
+	"208.67.222.222":  true,
+	"208.67.220.220":  true,
 }
 
 // BudgetResult is the result of a failover budget computation.
 type BudgetResult struct {
-	ProbeDetectionSeconds   float64 `json:"probe_detection_seconds"`
-	RemainingTTLSeconds     float64 `json:"remaining_ttl_seconds"`
-	CachePropagationSeconds float64 `json:"cache_propagation_seconds"`
+	ProbeDetectionSeconds      float64 `json:"probe_detection_seconds"`
+	RemainingTTLSeconds        float64 `json:"remaining_ttl_seconds"`
+	CachePropagationSeconds    float64 `json:"cache_propagation_seconds"`
 	UserVisibleRecoverySeconds float64 `json:"user_visible_recovery_seconds"`
-	TargetSeconds           float64 `json:"target_seconds"`
-	Verdict                 string  `json:"verdict"`
+	TargetSeconds              float64 `json:"target_seconds"`
+	Verdict                    string  `json:"verdict"`
 }
 
 // ComputeBudget calculates the failover budget from probe interval,
@@ -49,9 +49,9 @@ func ComputeBudget(probeInterval float64, fallThreshold int, remainingTTL, cache
 	probeDetection := probeInterval * float64(fallThreshold)
 	total := probeDetection + remainingTTL + cachePropagation
 	return BudgetResult{
-		ProbeDetectionSeconds:   probeDetection,
-		RemainingTTLSeconds:     remainingTTL,
-		CachePropagationSeconds: cachePropagation,
+		ProbeDetectionSeconds:      probeDetection,
+		RemainingTTLSeconds:        remainingTTL,
+		CachePropagationSeconds:    cachePropagation,
 		UserVisibleRecoverySeconds: total,
 	}
 }

@@ -12,17 +12,17 @@ import (
 func DNSQuery(host string) (uint16, []byte) {
 	qid := uint16(rand.Intn(65536))
 	header := make([]byte, 12)
-	binary.BigEndian.PutUint16(header[0:2], qid)       // ID
-	binary.BigEndian.PutUint16(header[2:4], 0x0100)    // Flags: recursion desired
-	binary.BigEndian.PutUint16(header[4:6], 1)         // QDCOUNT
-	binary.BigEndian.PutUint16(header[6:8], 0)         // ANCOUNT
-	binary.BigEndian.PutUint16(header[8:10], 0)        // NSCOUNT
-	binary.BigEndian.PutUint16(header[10:12], 0)       // ARCOUNT
+	binary.BigEndian.PutUint16(header[0:2], qid)    // ID
+	binary.BigEndian.PutUint16(header[2:4], 0x0100) // Flags: recursion desired
+	binary.BigEndian.PutUint16(header[4:6], 1)      // QDCOUNT
+	binary.BigEndian.PutUint16(header[6:8], 0)      // ANCOUNT
+	binary.BigEndian.PutUint16(header[8:10], 0)     // NSCOUNT
+	binary.BigEndian.PutUint16(header[10:12], 0)    // ARCOUNT
 
 	qname := encodeDNSName(host)
 	qtype := make([]byte, 4)
-	binary.BigEndian.PutUint16(qtype[0:2], 1)   // Type A
-	binary.BigEndian.PutUint16(qtype[2:4], 1)   // Class IN
+	binary.BigEndian.PutUint16(qtype[0:2], 1) // Type A
+	binary.BigEndian.PutUint16(qtype[2:4], 1) // Class IN
 
 	return qid, append(append(header, qname...), qtype...)
 }
@@ -198,14 +198,14 @@ func containsColon(s string) bool {
 
 // CacheHoldMeasurement measures how long a resolver holds a DNS answer.
 type CacheHoldMeasurement struct {
-	Host           string    `json:"host"`
-	Resolver       string    `json:"resolver"`
+	Host             string   `json:"host"`
+	Resolver         string   `json:"resolver"`
 	AuthoritativeTTL uint32   `json:"authoritative_ttl"`
-	HoldSeconds    *float64  `json:"hold_seconds,omitempty"`
-	Samples        int       `json:"samples"`
-	Anycast        bool      `json:"anycast"`
-	Reliable       bool      `json:"reliable"`
-	Note           string    `json:"note,omitempty"`
+	HoldSeconds      *float64 `json:"hold_seconds,omitempty"`
+	Samples          int      `json:"samples"`
+	Anycast          bool     `json:"anycast"`
+	Reliable         bool     `json:"reliable"`
+	Note             string   `json:"note,omitempty"`
 }
 
 // MeasureCacheHold observes how long a resolver holds an answer for host.
@@ -222,13 +222,13 @@ func MeasureCacheHold(host string, resolvers []string, sampleInterval, maxSecond
 
 	if firstTTL == 0 {
 		return &CacheHoldMeasurement{
-			Host:            host,
-			Resolver:        used,
+			Host:             host,
+			Resolver:         used,
 			AuthoritativeTTL: 0,
-			Samples:         1,
-			Anycast:         isPublicResolver(used),
-			Reliable:        false,
-			Note:            "resolver returned TTL 0, this record is not being cached here",
+			Samples:          1,
+			Anycast:          isPublicResolver(used),
+			Reliable:         false,
+			Note:             "resolver returned TTL 0, this record is not being cached here",
 		}, nil
 	}
 
@@ -269,14 +269,14 @@ func MeasureCacheHold(host string, resolvers []string, sampleInterval, maxSecond
 	}
 
 	m := &CacheHoldMeasurement{
-		Host:            host,
-		Resolver:        used,
+		Host:             host,
+		Resolver:         used,
 		AuthoritativeTTL: firstTTL,
-		HoldSeconds:     &hold,
-		Samples:         samples,
-		Anycast:         isPublicResolver(used),
-		Reliable:        reliable,
-		Note:            note,
+		HoldSeconds:      &hold,
+		Samples:          samples,
+		Anycast:          isPublicResolver(used),
+		Reliable:         reliable,
+		Note:             note,
 	}
 	if propagation > 0 {
 		// Note: we don't add propagation to the struct to keep it simple
