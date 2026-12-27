@@ -7,6 +7,8 @@
 
 A Go port of the [failover-budget](https://github.com/rahmankhanjohn/failover-budget) tool — calculates what DNS/GSLB failover recovery actually costs in user-visible seconds.
 
+> 📖 **Companion guide**: [DNS Failover Budget — Measuring Real User-Visible Failover Recovery](https://github.com/rahmankhanjohn/sovereign-cloud-guides/blob/main/dns-failover-budget.md) — the written walkthrough of the budget model, the cache-hold measurement method, and the quarterly drill checklist.
+
 ## Why this exists
 
 When a service fails over, users don't experience the appliance's decision time — they experience probe detection + remaining TTL + cache propagation. Most teams only measure the first term. This tool measures all three, so you know your real recovery time before an incident happens.
