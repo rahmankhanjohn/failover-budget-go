@@ -1,16 +1,22 @@
 package failover
 
 import (
+	"crypto/rand"
 	"encoding/binary"
 	"fmt"
-	"math/rand"
 	"net"
 	"time"
 )
 
-// DNSQuery builds a DNS query packet for the given host.
-func DNSQuery(host string) (uint16, []byte) {
-	qid := uint16(rand.Intn(65536))
+// DNSQuery builds a DNS query packet for the given host. The transaction ID
+// comes from crypto/rand: a predictable TXID makes spoofed responses cheap to
+// forge, and queryOne matches responses against it.
+func DNSQuery(host string) (uint16, []byte, error) {
+	var idBytes [2]byte
+	if _, err := rand.Read(idBytes[:]); err != nil {
+		return 0, nil, fmt.Errorf("failed to generate transaction ID: %w", err)
+	}
+	qid := binary.BigEndian.Uint16(idBytes[:])
 	header := make([]byte, 12)
 	binary.BigEndian.PutUint16(header[0:2], qid)    // ID
 	binary.BigEndian.PutUint16(header[2:4], 0x0100) // Flags: recursion desired
@@ -24,7 +30,7 @@ func DNSQuery(host string) (uint16, []byte) {
 	binary.BigEndian.PutUint16(qtype[0:2], 1) // Type A
 	binary.BigEndian.PutUint16(qtype[2:4], 1) // Class IN
 
-	return qid, append(append(header, qname...), qtype...)
+	return qid, append(append(header, qname...), qtype...), nil
 }
 
 func encodeDNSName(host string) []byte {
@@ -158,7 +164,10 @@ func queryOne(host, address string, timeout time.Duration) (uint32, string, erro
 
 	conn.SetReadDeadline(time.Now().Add(timeout))
 
-	_, packet := DNSQuery(host)
+	qid, packet, err := DNSQuery(host)
+	if err != nil {
+		return 0, "", err
+	}
 	if _, err := conn.Write(packet); err != nil {
 		return 0, "", err
 	}
@@ -167,6 +176,12 @@ func queryOne(host, address string, timeout time.Duration) (uint32, string, erro
 	n, err := conn.Read(buf)
 	if err != nil {
 		return 0, "", err
+	}
+
+	// A DNS response must carry the transaction ID of our query; anything
+	// else is a stale or spoofed datagram and must be rejected.
+	if n < 2 || binary.BigEndian.Uint16(buf[:2]) != qid {
+		return 0, "", fmt.Errorf("response transaction ID mismatch from %s", address)
 	}
 
 	ttls, err := ParseAnswerTTLs(buf[:n])

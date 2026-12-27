@@ -37,7 +37,11 @@ func main() {
 			os.Exit(2)
 		}
 		if *jsonOut {
-			b, _ := json.MarshalIndent(m, "", "  ")
+			b, err := json.MarshalIndent(m, "", "  ")
+			if err != nil {
+				fmt.Fprintf(os.Stderr, "failed to marshal measurement: %v\n", err)
+				os.Exit(2)
+			}
 			fmt.Println(string(b))
 		} else {
 			fmt.Println(renderMeasurement(*m))
@@ -63,7 +67,11 @@ func main() {
 	if *report {
 		fmt.Println(failover.ReportLine(result, *probeInterval, *fallThreshold, *target))
 	} else if *jsonOut {
-		b, _ := json.MarshalIndent(result, "", "  ")
+		b, err := json.MarshalIndent(result, "", "  ")
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "failed to marshal result: %v\n", err)
+			os.Exit(2)
+		}
 		fmt.Println(string(b))
 	} else {
 		fmt.Println(render(result, *probeInterval, *fallThreshold, *target))
@@ -168,56 +176,6 @@ func formatLines(lines []string) string {
 		if i < len(lines)-1 {
 			result += "\n"
 		}
-	}
-	return result
-}
-
-// ResolverList returns the resolver list from a spec string.
-func ResolverList(spec string) []string {
-	if spec != "" && spec != "auto" {
-		var result []string
-		for _, r := range splitComma(spec) {
-			if trimmed := trimSpace(r); trimmed != "" {
-				result = append(result, trimmed)
-			}
-		}
-		return result
-	}
-	return discoverResolvers()
-}
-
-func splitComma(s string) []string {
-	var result []string
-	start := 0
-	for i := 0; i < len(s); i++ {
-		if s[i] == ',' {
-			result = append(result, s[start:i])
-			start = i + 1
-		}
-	}
-	result = append(result, s[start:])
-	return result
-}
-
-func trimSpace(s string) string {
-	start := 0
-	for start < len(s) && (s[start] == ' ' || s[start] == '\t') {
-		start++
-	}
-	end := len(s)
-	for end > start && (s[end-1] == ' ' || s[end-1] == '\t') {
-		end--
-	}
-	return s[start:end]
-}
-
-func discoverResolvers() []string {
-	// Simple discovery: return public fallbacks.
-	// On Linux, could parse /etc/resolv.conf; on Windows, ipconfig.
-	// For now, return the public fallbacks as a safe default.
-	var result []string
-	for r := range failover.PublicResolvers {
-		result = append(result, r)
 	}
 	return result
 }

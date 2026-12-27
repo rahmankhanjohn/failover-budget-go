@@ -100,12 +100,18 @@ func IsPrivate(address string) bool {
 func splitIP(address string) []int {
 	var parts []int
 	for _, p := range split(address, ".") {
+		if len(p) == 0 {
+			return nil
+		}
 		var n int
 		for _, c := range p {
 			if c < '0' || c > '9' {
 				return nil
 			}
 			n = n*10 + int(c-'0')
+			if n > 255 {
+				return nil
+			}
 		}
 		parts = append(parts, n)
 	}
