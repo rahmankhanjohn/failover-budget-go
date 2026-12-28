@@ -63,6 +63,36 @@ go build -o failover-budget ./cmd/failover-budget/
 go test ./...
 ```
 
+## Metallb Integration
+
+The `internal/metallb` package provides a Prometheus metrics endpoint for measuring
+actual failover latency. Deploy alongside MetalLB to track user-visible recovery:
+
+```bash
+go run github.com/rahmankhanjohn/failover-budget-go/cmd/metallb-latency-gauge@latest &
+```
+
+Metrics exposed:
+- `metallb_failover_duration_seconds` – last observed failover time
+- `metallb_failover_count_total` – cumulative failover count
+- `metallb_failover_avg_duration_seconds` – rolling average
+
+Scrape with Prometheus:
+```yaml
+scrape_configs:
+  - job_name: 'metallb-failover'
+    static_configs:
+      - targets: ['metallb-latency-gauge:8080']
+```
+
+Compare against your target (Article 41):
+```
+# Alert when average failover > 60s
+alert: MetallbFailoverTooSlow
+expr: metallb_failover_avg_duration_seconds > 60
+for: 5m
+```
+
 ## License
 
 MIT License
