@@ -22,12 +22,17 @@ func main() {
 	cachePropagation := flag.Float64("cache-propagation", failover.CacheDefault, "resolver/client cache propagation beyond TTL, seconds")
 	target := flag.Float64("target", failover.TargetDefault, "recovery target in seconds")
 	jsonOut := flag.Bool("json", false, "machine-readable JSON output")
+	csvOut := flag.Bool("csv", false, "machine-readable CSV budget output")
 	report := flag.Bool("report", false, "one paste-ready line for a runbook or ticket")
 	measureCache := flag.String("measure-cache", "", "measure the real cache hold of HOST and exit")
 	resolver := flag.String("resolver", resolverDefault, "resolver IP or comma-separated list (auto uses system DNS)")
 	sampleInterval := flag.Float64("sample-interval", 3.0, "seconds between probes during measurement")
 	maxSeconds := flag.Float64("max-seconds", 120.0, "give up measuring after this long")
 	flag.Parse()
+	if *csvOut && (*jsonOut || *report || *measureCache != "") {
+		fmt.Fprintln(os.Stderr, "--csv cannot be combined with --json, --report or --measure-cache")
+		os.Exit(2)
+	}
 
 	if *measureCache != "" {
 		resolvers := failover.ResolverList(*resolver)
@@ -64,7 +69,12 @@ func main() {
 	result.TargetSeconds = *target
 	result.Verdict = failover.Verdict(result.UserVisibleRecoverySeconds, *target)
 
-	if *report {
+	if *csvOut {
+		if err := failover.WriteBudgetCSV(os.Stdout, result); err != nil {
+			fmt.Fprintf(os.Stderr, "failed to write CSV: %v\n", err)
+			os.Exit(2)
+		}
+	} else if *report {
 		fmt.Println(failover.ReportLine(result, *probeInterval, *fallThreshold, *target))
 	} else if *jsonOut {
 		b, err := json.MarshalIndent(result, "", "  ")
