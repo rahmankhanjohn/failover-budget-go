@@ -42,6 +42,9 @@ failover-budget --probe-interval 5 --fall-threshold 3 --ttl 300 --cache-propagat
 # JSON output for scripting
 failover-budget --json --probe-interval 5 --fall-threshold 3 --ttl 300 --cache-propagation 60 --target 60
 
+# CSV budget output (header and one result row)
+failover-budget --csv --probe-interval 5 --fall-threshold 3 --ttl 300 --cache-propagation 60 --target 60
+
 # One-line report for a ticket or runbook
 failover-budget --report --probe-interval 5 --fall-threshold 3 --ttl 300 --cache-propagation 60 --target 60
 
@@ -50,6 +53,9 @@ failover-budget --measure-cache yourapp.example.com --resolver 8.8.8.8
 
 # Exit code 0 if within target, 1 if over
 ```
+
+`--csv` cannot be combined with `--json`, `--report` or `--measure-cache`.
+It uses the same budget fields and exit status as JSON output.
 
 ## Build
 
